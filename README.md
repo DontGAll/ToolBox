@@ -36,12 +36,20 @@ data/
 
 ## 开发环境
 
-项目内已带便携工具链，不污染系统：
+仓库不包含 `.tools/` 便携工具链（体积较大）。本地开发时如果存在 `.tools/`，构建脚本会优先使用；从 GitHub 克隆后，也可以直接使用系统安装的 Go 1.27+ 与 Wails CLI。
+
+本地便携工具链结构（不纳入仓库）：
 
 ```text
 .tools/go/          # Go 1.27.4
 .tools/bin/wails.exe
 .tools/gopath/      # 模块缓存
+```
+
+如果使用系统环境，安装 Wails CLI：
+
+```powershell
+go install github.com/wailsapp/wails/v2/cmd/wails@latest
 ```
 
 构建：
@@ -55,6 +63,8 @@ data/
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
+
+构建脚本会按以下顺序选择工具链：项目内 `.tools/` → 系统 `go` / `wails`。
 
 界面缩放：`Ctrl` + `+` / `-` 调整，`Ctrl` + `0` 恢复 100%，也支持 `Ctrl` + 滚轮和状态栏右侧的缩放按钮。首页为自适应网格，窗口变宽或缩小后会自动调整列数。
 

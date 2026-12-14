@@ -36,12 +36,20 @@ data/
 
 ## Development
 
-A portable toolchain is bundled in the project, so nothing is installed system-wide:
+This repository does not include the `.tools/` portable toolchain because of its size. If `.tools/` exists in a local checkout, the build scripts use it first. After cloning from GitHub, you can also use a system-installed Go 1.27+ and the Wails CLI.
+
+Local portable toolchain layout (not committed):
 
 ```text
 .tools/go/          # Go 1.27.4
 .tools/bin/wails.exe
 .tools/gopath/      # module cache
+```
+
+Install the Wails CLI for a system toolchain:
+
+```powershell
+go install github.com/wailsapp/wails/v2/cmd/wails@latest
 ```
 
 Build:
@@ -55,6 +63,8 @@ If PowerShell scripts are blocked by policy, use:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
+
+The build scripts resolve the toolchain in this order: local `.tools/` → system `go` / `wails`.
 
 UI zoom: use `Ctrl` + `+` / `-` to adjust, `Ctrl` + `0` to reset to 100%, or use `Ctrl` + mouse wheel and the zoom controls on the right side of the status bar. The home page uses a responsive grid that adapts to the window width.
 
