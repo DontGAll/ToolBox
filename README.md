@@ -1,11 +1,14 @@
 # ToolBox
 
+[简体中文](README.md) | [English](README.en.md)
+
 本地运行的 Windows 工具箱（Go + Wails v2），单文件 portable，数据加密保存在程序目录。
 
 ## 功能
 
 - JSON 工作台：格式化、压缩、校验、转义 / 去转义
 - 编码 / 哈希：Base64、图片 Base64、URL、Unicode、Hex、HTML 实体、MD5
+  - 图片 Base64 支持 PNG / JPG / GIF / WebP / BMP / SVG / ICO，单张最大 20 MB
 - 时间戳：时间戳与日期时间双向转换、多时区
 - 文本处理、数字进制、颜色（HEX/RGB/HSL）、URL 解析、UUID、密码生成、正则测试
 - 加解密：AES（CBC/GCM/CTR，WebCrypto）、DES / 3DES（crypto-js）、RSA-OAEP
@@ -18,7 +21,7 @@
 
 ## 数据与加密
 
-```
+```text
 data/
   vault.tbx          # 加密后的台账、分组、设置
   attachments/       # 加密图片附件（每张单独加密）
@@ -35,7 +38,7 @@ data/
 
 项目内已带便携工具链，不污染系统：
 
-```
+```text
 .tools/go/          # Go 1.27.4
 .tools/bin/wails.exe
 .tools/gopath/      # 模块缓存
@@ -47,9 +50,13 @@ data/
 .\build.cmd
 ```
 
-（如果 PowerShell 脚本被策略拦截，可改用 `powershell -ExecutionPolicy Bypass -File .\build.ps1`。）
+如果 PowerShell 脚本被策略拦截，可改用：
 
-界面缩放：`Ctrl` + `+` / `-` 调整，`Ctrl` + `0` 恢复 100%，也支持 `Ctrl` + 滚轮和状态栏右侧的缩放按钮。首页为两列自适应网格，窗口变宽或缩小后会自动调整列数。
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+界面缩放：`Ctrl` + `+` / `-` 调整，`Ctrl` + `0` 恢复 100%，也支持 `Ctrl` + 滚轮和状态栏右侧的缩放按钮。首页为自适应网格，窗口变宽或缩小后会自动调整列数。
 
 界面外观：标题栏右上角的按钮可在浅色 / 深色外观之间切换，默认跟随 Windows 系统设置；选择会保存在本机。
 
@@ -57,7 +64,7 @@ data/
 
 ## 目录结构
 
-```
+```text
 main.go                 Wails 入口
 app.go                  暴露给前端的后端方法
 internal/dpapi          Windows DPAPI 包装
@@ -68,10 +75,18 @@ frontend/dist           前端源码（index.html / app.css / app.js）
 build/appicon.png       原创应用图标
 ```
 
-## 收款码
+## 支持作者
 
-将作者的收款码图片保存为 `frontend/dist/assets/donate.png`，重新打包后即可在「支持作者」弹窗中显示。
+ToolBox 完全免费、离线运行。如果它帮到了你，欢迎扫码支持作者；打赏完全自愿，不影响任何功能。
+
+<p align="center">
+  <img src="frontend/dist/assets/donate.png" alt="支付宝 / 微信收款码" width="420">
+</p>
+
+作者 QQ：`2535829040`
+
+更多说明见 [DONATE.md](DONATE.md)。
 
 ## 许可证
 
-源代码采用 MIT 许可证，见 `LICENSE`。第三方组件见 `THIRD_PARTY_NOTICES.md`。
+源代码采用 MIT 许可证，见 [LICENSE](LICENSE)。第三方组件见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
