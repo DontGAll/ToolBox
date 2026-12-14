@@ -7,13 +7,13 @@
 [![Wails](https://img.shields.io/badge/Wails-v2.17-DF0000)](https://wails.io/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-ToolBox 是一个**本地运行、完全离线**的 Windows 工具箱，使用 Go + Wails v2 构建。它只有一个可执行文件，不需要安装 Node、Java 或 Python，数据加密保存在程序目录中。
+**在 Windows 上离线处理 JSON、截图和文本，并加密保存工作记录。** ToolBox 面向开发和运维中不适合把数据粘贴到在线工具的场景。它使用 Go 和 Wails v2 构建，以 MIT 许可开源。
 
-- 单文件 portable，双击 `ToolBox.exe` 即可运行
-- 全部功能在本地完成，不上传任何数据
-- 台账、持仓、图片附件使用 XChaCha20-Poly1305 加密
-- 默认无感加密（Windows DPAPI），可选启动密码
-- 浅色 / 深色外观，自适应窗口布局
+- **处理接口数据：**在本地格式化、校验 JSON，转换 URL 或 Base64，不必将接口报文粘贴到网页。
+- **处理截图：**直接粘贴剪贴板截图并与 Base64 互转；转换在内存中进行，不生成明文临时文件。
+- **保存工作记录：**将排查笔记和图片附件保存到本地加密台账。默认使用 Windows DPAPI 保护密钥，跨设备迁移前请先阅读下方的数据与加密说明。
+
+**试用：**在 Windows 10/11（64 位）上从源码构建，或运行已有的 `ToolBox.exe`。程序不需要 Node.js、Java 或 Python 运行时，但需要 WebView2。PDF、Word、Markdown 文件转换暂未实现。
 
 ## 功能
 
@@ -39,7 +39,7 @@ ToolBox 是一个**本地运行、完全离线**的 Windows 工具箱，使用 G
 
 ### 直接运行
 
-如果你已经拿到构建好的 `ToolBox.exe`：
+当前没有可下载的 GitHub Release。没有可执行文件时，请按下方步骤从源码构建；如果你已经有自己构建的 `ToolBox.exe`：
 
 1. 把 `ToolBox.exe` 放到任意可写目录
 2. 双击运行

@@ -7,13 +7,13 @@
 [![Wails](https://img.shields.io/badge/Wails-v2.17-DF0000)](https://wails.io/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-ToolBox is a **local, fully offline** Windows toolbox built with Go + Wails v2. It ships as a single executable, requires no Node, Java or Python installation, and keeps its encrypted data next to the app.
+**Process JSON, screenshots, and text offline on Windows, and keep an encrypted local work log.** ToolBox is for developers and operators who need to inspect data they should not paste into an online utility. It is built with Go and Wails v2 and released under the MIT license.
 
-- Single portable executable; double-click `ToolBox.exe` to run
-- Every feature runs locally; no data is uploaded
-- Ledger, positions and image attachments are encrypted with XChaCha20-Poly1305
-- Transparent encryption by default (Windows DPAPI), with an optional startup password
-- Light / dark appearance and a responsive window layout
+- **Inspect API data:** Format and validate JSON or convert URL and Base64 values without pasting request data into a website.
+- **Work with screenshots:** Paste an image from the clipboard and convert it to or from Base64 in memory without creating a plaintext temporary file.
+- **Keep a work log:** Save troubleshooting notes and image attachments in a local encrypted ledger. Windows DPAPI protects the key by default; see the data and encryption section below before moving the data to another computer.
+
+**Try it:** Build from source on 64-bit Windows 10 or 11, or run a copy of `ToolBox.exe` you already built. It does not require Node.js, Java, or Python at runtime, but it does require WebView2. PDF, Word, and Markdown conversion is not implemented yet.
 
 ## Features
 
@@ -39,7 +39,7 @@ ToolBox is a **local, fully offline** Windows toolbox built with Go + Wails v2. 
 
 ### Run the app
 
-If you already have a built `ToolBox.exe`:
+There is no downloadable GitHub release yet. Build from source below. If you already have a copy of `ToolBox.exe` that you built:
 
 1. Put `ToolBox.exe` in any writable folder
 2. Double-click it
