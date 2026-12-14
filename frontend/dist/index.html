@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ToolBox</title>
+<script>
+  /* 在样式加载前确定外观，避免首帧闪烁 */
+  (function () {
+    try {
+      var saved = localStorage.getItem('toolbox.theme');
+      var theme = saved === 'dark' || saved === 'light'
+        ? saved
+        : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = theme;
+    } catch (e) { /* ignore */ }
+  })();
+</script>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="stage">
+  <div class="app" id="app">
+    <header class="titlebar" id="titlebar">
+      <div class="traffic-lights" aria-hidden="false">
+        <button class="traffic close" id="win-close" title="关闭"><svg viewBox="0 0 12 12"><path d="M3.4 3.4l5.2 5.2M8.6 3.4 3.4 8.6"/></svg></button>
+        <button class="traffic min" id="win-min" title="最小化"><svg viewBox="0 0 12 12"><path d="M2.6 6h6.8"/></svg></button>
+        <button class="traffic max" id="win-max" title="最大化"><svg viewBox="0 0 12 12"><path d="M3 6h6M6 3v6"/></svg></button>
+      </div>
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24"><path d="M14.5 6.5a3.5 3.5 0 0 1 4.9 4.9l-1.8 1.8-4.9-4.9z"/><path d="M11.4 10.6 4 18v2h2l7.4-7.4"/><path d="M8 3.5h4M10 3.5V7"/></svg>
+        </div>
+        <span class="brand-name">ToolBox</span>
+        <span class="brand-chip">v0.1</span>
+      </div>
+      <div class="crumb" id="crumb"><b>工作台</b></div>
+      <div class="toolbar-actions" id="toolbar-actions">
+        <button class="tb-btn" id="theme-toggle" title="切换外观" aria-label="切换外观">
+          <svg class="icon-moon" viewBox="0 0 24 24"><path d="M20.2 14.3A8.4 8.4 0 0 1 9.7 3.8a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5 17 7M7 17l-1.5 1.5"/></svg>
+        </button>
+      </div>
+    </header>
+    <main class="viewport" id="viewport"></main>
+    <footer class="statusbar">
+      <span class="dot-ok"></span>
+      <span>就绪 · 本地模式 · 数据不会离开设备</span>
+      <button class="disc" data-disc title="查看完整免责声明">免责声明：数据请自行备份，使用风险自负</button>
+      <span class="right">
+        <span class="zoom">
+          <button data-zoom-out title="缩小">−</button>
+          <button class="zoom-val" data-zoom-reset id="zoom-label" title="恢复 100%">100%</button>
+          <button data-zoom-in title="放大">+</button>
+        </span>
+        <span>ToolBox v0.1.0</span>
+        <span>.by Ren</span>
+      </span>
+    </footer>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>新增持有记录</h3>
+      <button class="win-btn" data-modal-close title="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field full">
+        <label>标的 / 名称</label>
+        <input class="input" id="m-sym" placeholder="例如 BTC/USDT、宁德时代">
+      </div>
+      <div class="field">
+        <label>类型</label>
+        <select class="input" id="m-type">
+          <option>数字货币</option>
+          <option>股票</option>
+          <option>基金</option>
+          <option>理财</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>方向</label>
+        <select class="input" id="m-dir"><option>做多</option><option>做空</option></select>
+      </div>
+      <div class="field">
+        <label>开仓价</label>
+        <input class="input mono" id="m-open" placeholder="0.00">
+      </div>
+      <div class="field">
+        <label>现价</label>
+        <input class="input mono" id="m-now" placeholder="0.00">
+      </div>
+      <div class="field">
+        <label>数量</label>
+        <input class="input mono" id="m-qty" placeholder="0">
+      </div>
+      <div class="field">
+        <label>杠杆倍数</label>
+        <input class="input mono" id="m-lev" value="5">
+      </div>
+      <div class="field full">
+        <label>备注</label>
+        <input class="input" id="m-note" placeholder="可选">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" data-modal-close>取消</button>
+      <button class="btn primary" data-save>保存记录</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="lmodal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>新增台账记录</h3>
+      <button class="win-btn" data-lclose title="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="hint-bar" id="l-hint" style="display:none;border-top:0;border-bottom:1px solid var(--line)">已从「密码生成」同步，请补充标题与账号后保存。</div>
+    <div class="ledger-form">
+      <div class="field">
+        <label>分组</label>
+        <select class="input" id="l-group">
+          <option>账号密码</option>
+          <option>收入支出</option>
+          <option>投资笔记</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>标题</label>
+        <input class="input" id="l-title" placeholder="例如：云服务器续费">
+      </div>
+      <div id="l-fields" class="l-fields"></div>
+      <div class="field">
+        <label>备注 / 详细内容</label>
+        <textarea class="input" id="l-note" rows="3" placeholder="支持多行文本"></textarea>
+      </div>
+      <div class="field">
+        <label>图片附件 <span class="hint">截图会加密保存</span></label>
+        <div class="img-edit" id="l-images"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" data-lclose>取消</button>
+      <button class="btn primary" data-lsave>保存记录</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="gmodal">
+  <div class="modal-card" style="width:580px">
+    <div class="modal-head">
+      <h3 id="g-title">编辑分组</h3>
+      <button class="win-btn" data-gclose title="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="ledger-form">
+      <div class="field">
+        <label>分组名称</label>
+        <input class="input" id="g-name" placeholder="例如：订阅服务">
+      </div>
+      <div class="field">
+        <label>字段定义 <span class="hint">新增记录时会按这些字段生成输入框</span></label>
+        <div id="g-fields" style="display:flex;flex-direction:column;gap:6px"></div>
+        <button class="btn ghost" data-g-add-field style="align-self:flex-start;margin-top:6px">+ 添加字段</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" data-gclose>取消</button>
+      <button class="btn primary" data-g-save>保存分组</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="vendor/crypto-js.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

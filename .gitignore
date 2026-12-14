@@ -1,0 +1,11 @@
+﻿.tools/
+build/bin/
+build/windows/
+build/darwin/
+build/linux/
+*.exe
+data/
+.session_transcript.txt
+*.log
+Thumbs.db
+.DS_Store
