@@ -2,22 +2,156 @@
 
 [简体中文](README.md) | English
 
-A portable Windows toolbox built with Go + Wails v2. It ships as a single executable and keeps its encrypted data next to the app.
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D4?logo=windows)](https://www.microsoft.com/windows)
+[![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go)](https://go.dev/)
+[![Wails](https://img.shields.io/badge/Wails-v2.17-DF0000)](https://wails.io/)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+ToolBox is a **local, fully offline** Windows toolbox built with Go + Wails v2. It ships as a single executable, requires no Node, Java or Python installation, and keeps its encrypted data next to the app.
+
+- Single portable executable; double-click `ToolBox.exe` to run
+- Every feature runs locally; no data is uploaded
+- Ledger, positions and image attachments are encrypted with XChaCha20-Poly1305
+- Transparent encryption by default (Windows DPAPI), with an optional startup password
+- Light / dark appearance and a responsive window layout
 
 ## Features
 
-- JSON workspace: format, minify, validate, escape and unescape
-- Encoding and hashing: Base64, Image Base64, URL, Unicode, Hex, HTML entities and MD5
-  - Image Base64 supports PNG / JPG / GIF / WebP / BMP / SVG / ICO, up to 20 MB per image
-- Timestamps: bidirectional conversion between timestamps and date-time values, with multiple time zones
-- Text processing, number bases, colors (HEX/RGB/HSL), URL parsing, UUID, password generation and regex testing
-- Cryptography: AES (CBC/GCM/CTR, WebCrypto), DES / 3DES (crypto-js) and RSA-OAEP
-- Real-time price change and leveraged profit calculation, with positions stored in the encrypted vault and summarized under Ledger → Holdings
-- QR code generation (qrcode-generator; supports Chinese text, size, error correction, colors and PNG export)
-- Multi-purpose ledger (custom groups, multi-line text and encrypted images)
-- All data is stored in the `data/` folder beside `ToolBox.exe`
+| Category | Features |
+| --- | --- |
+| Data | JSON format, minify, validate, escape; Base64, Image Base64, URL, Unicode, Hex, HTML, MD5; text processing; number bases |
+| Documents & records | Multi-purpose ledger (custom groups, multi-line text, encrypted images); holdings summary; file conversion UI (PDF / Word / Markdown) |
+| Time & calculation | Timestamp ↔ date-time conversion, multiple time zones; price change, leveraged profit, margin and liquidation price |
+| Security | AES (CBC / GCM / CTR), DES / 3DES, RSA-OAEP, hashing; random password generator |
+| Developer tools | Regex testing, UUID generation, QR codes, color conversion, URL parsing |
 
-The UI is ready; file conversion (PDF/Word/Markdown) is not implemented yet.
+### Image Base64
+
+- Image → Base64: choose a file, drag an image in, or press `Ctrl + V` to paste a screenshot
+- Base64 → image: accepts a `data:image/...;base64,` URI or raw Base64, with automatic format detection
+- Supports PNG / JPG / GIF / WebP / BMP / SVG / ICO, up to 20 MB per image
+- Data URI output by default, with a raw Base64 option; copy the image, download it, or export `.txt`
+- Images are read and converted in memory only; no plaintext temporary files are created
+
+> File conversion (PDF / Word / Markdown) currently provides the UI and workflow only. The actual conversion logic is not implemented yet.
+
+## Quick start
+
+### Run the app
+
+If you already have a built `ToolBox.exe`:
+
+1. Put `ToolBox.exe` in any writable folder
+2. Double-click it
+3. On first launch, a `data/` folder is created beside the executable
+4. Close the app to exit; all data stays in `data/`
+
+Back up or move the whole folder together:
+
+```text
+ToolBox.exe
+data/
+  vault.tbx
+  attachments/
+  backups/
+```
+
+### Requirements
+
+- Windows 10 / 11 (64-bit)
+- Microsoft Edge WebView2 Runtime
+  - Windows 11 usually includes it
+  - If Windows 10 reports WebView2 missing, install the Evergreen Runtime:
+    <https://developer.microsoft.com/microsoft-edge/webview2/>
+- To build from source: Go 1.27+ and the Wails CLI (see below)
+
+## Build from source
+
+### 1. Get the source
+
+```powershell
+git clone https://github.com/DontGAll/ToolBox.git
+cd ToolBox
+```
+
+### 2. Prepare the toolchain
+
+This repository does **not** include the `.tools/` portable toolchain because of its size. The build scripts look for:
+
+1. The local `.tools/go` + `.tools/bin/wails.exe`
+2. System-installed `go` + `wails`
+
+With a system toolchain:
+
+```powershell
+go version
+wails version
+```
+
+If the Wails CLI is missing:
+
+```powershell
+go install github.com/wailsapp/wails/v2/cmd/wails@latest
+```
+
+> The frontend is plain HTML / CSS / JavaScript. Node.js, npm and a frontend bundling step are not required.
+
+### 3. Build
+
+From the repository root:
+
+```powershell
+.\build.cmd
+```
+
+Or:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+The build script:
+
+1. Prefers the local `.tools/` toolchain
+2. Falls back to system `go` / `wails`
+3. Compiles the Go backend
+4. Embeds `frontend/dist` into the executable
+5. Writes `build/bin/ToolBox.exe`
+
+Run the result:
+
+```powershell
+.\build\bin\ToolBox.exe
+```
+
+### 4. Development mode (optional)
+
+With system Go and Wails installed:
+
+```powershell
+wails dev
+```
+
+To use the local portable toolchain:
+
+```powershell
+$env:GOROOT = "$PWD\.tools\go"
+$env:GOPATH = "$PWD\.tools\gopath"
+$env:PATH   = "$env:GOROOT\bin;$PWD\.tools\bin;$env:PATH"
+.\.tools\bin\wails.exe dev
+```
+
+### 5. Run tests
+
+```powershell
+go test ./...
+```
+
+With the local Go toolchain:
+
+```powershell
+.\.tools\go\bin\go.exe test ./...
+```
 
 ## Data and encryption
 
@@ -34,43 +168,7 @@ data/
 - Automatically locks after 5 minutes of inactivity; clears in-memory keys when the app closes
 - Images are decoded in memory only; no plaintext temporary files are created
 
-## Development
-
-This repository does not include the `.tools/` portable toolchain because of its size. If `.tools/` exists in a local checkout, the build scripts use it first. After cloning from GitHub, you can also use a system-installed Go 1.27+ and the Wails CLI.
-
-Local portable toolchain layout (not committed):
-
-```text
-.tools/go/          # Go 1.27.4
-.tools/bin/wails.exe
-.tools/gopath/      # module cache
-```
-
-Install the Wails CLI for a system toolchain:
-
-```powershell
-go install github.com/wailsapp/wails/v2/cmd/wails@latest
-```
-
-Build:
-
-```powershell
-.\build.cmd
-```
-
-If PowerShell scripts are blocked by policy, use:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1
-```
-
-The build scripts resolve the toolchain in this order: local `.tools/` → system `go` / `wails`.
-
-UI zoom: use `Ctrl` + `+` / `-` to adjust, `Ctrl` + `0` to reset to 100%, or use `Ctrl` + mouse wheel and the zoom controls on the right side of the status bar. The home page uses a responsive grid that adapts to the window width.
-
-Appearance: the button in the top-right corner of the title bar switches between light and dark appearance. It follows the Windows system setting by default, and the choice is saved locally.
-
-Output: `build/bin/ToolBox.exe`. On first launch, a `data/` folder is created beside the executable.
+> Portability note: the executable itself can be copied to another PC. However, in the default DPAPI mode the `data/` folder is bound to the current Windows user. To migrate data across PCs, enable a startup password first and back up the entire `data/` folder.
 
 ## Project layout
 
@@ -82,8 +180,74 @@ internal/vault          XChaCha20-Poly1305 + Argon2id vault
 internal/store          Ledger data structures and CRUD
 internal/paths          Portable data directory resolution
 frontend/dist           Frontend source (index.html / app.css / app.js)
+frontend/dist/vendor    Frontend third-party libraries (crypto-js / qrcode-generator)
 build/appicon.png       Original application icon
+build.ps1               Build script (local .tools first, then system toolchain)
+build.cmd               Windows batch build entry point
 ```
+
+The root `index.html` is an early single-file prototype and is not part of the production build. The real frontend lives in `frontend/dist/`.
+
+## FAQ
+
+### `build.ps1` is blocked by the execution policy
+
+Use:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+### Go or Wails is not found
+
+- Install Go 1.27+ and make sure `go` is on `PATH`
+- Install the Wails CLI: `go install github.com/wailsapp/wails/v2/cmd/wails@latest`
+- Or restore the local `.tools/go` and `.tools/bin/wails.exe`
+
+### The window is blank or WebView2 is missing
+
+Install the Microsoft Edge WebView2 Evergreen Runtime:
+
+<https://developer.microsoft.com/microsoft-edge/webview2/>
+
+### Windows shows "Unknown publisher" / SmartScreen
+
+The executable is not code-signed, so Windows may show a warning. You can:
+
+- Choose "More info → Run anyway"
+- Build from source yourself
+- Never run an executable from an untrusted third party
+
+### Why doesn't file conversion work?
+
+The file conversion page currently provides only the UI and interaction flow. PDF / Word / Markdown conversion is not implemented yet.
+
+### Where is my data?
+
+In the `data/` folder beside `ToolBox.exe`. Back up the entire `data/` folder, not just `vault.tbx`.
+
+## Security and privacy
+
+- Fully offline; no telemetry, analytics or upload logic
+- Ledger, positions and image attachments are encrypted on disk
+- Keys are kept in memory and cleared when the app closes
+- Protected by Windows DPAPI by default; an additional startup password is optional
+- Back up `data/` regularly and keep the startup password safe
+
+## Contributing
+
+Issues and pull requests are welcome:
+
+1. Fork this repository
+2. Create a branch: `git checkout -b feature/your-feature`
+3. Commit your changes: `git commit -m "Add your feature"`
+4. Push the branch and open a pull request
+
+Before submitting:
+
+- Run `go test ./...`
+- Do not commit `.tools/`, `build/bin/`, `data/` or any secrets
+- Keep the UI style and existing code structure consistent
 
 ## Support the author
 
@@ -99,4 +263,4 @@ See [DONATE.md](DONATE.md) for more information.
 
 ## License
 
-The source code is released under the MIT License. See [LICENSE](LICENSE). Third-party components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The source code is released under the MIT License. See [LICENSE](LICENSE). Third-party components and license texts are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and `licenses/`.

@@ -2,22 +2,156 @@
 
 [简体中文](README.md) | [English](README.en.md)
 
-本地运行的 Windows 工具箱（Go + Wails v2），单文件 portable，数据加密保存在程序目录。
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D4?logo=windows)](https://www.microsoft.com/windows)
+[![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go)](https://go.dev/)
+[![Wails](https://img.shields.io/badge/Wails-v2.17-DF0000)](https://wails.io/)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+ToolBox 是一个**本地运行、完全离线**的 Windows 工具箱，使用 Go + Wails v2 构建。它只有一个可执行文件，不需要安装 Node、Java 或 Python，数据加密保存在程序目录中。
+
+- 单文件 portable，双击 `ToolBox.exe` 即可运行
+- 全部功能在本地完成，不上传任何数据
+- 台账、持仓、图片附件使用 XChaCha20-Poly1305 加密
+- 默认无感加密（Windows DPAPI），可选启动密码
+- 浅色 / 深色外观，自适应窗口布局
 
 ## 功能
 
-- JSON 工作台：格式化、压缩、校验、转义 / 去转义
-- 编码 / 哈希：Base64、图片 Base64、URL、Unicode、Hex、HTML 实体、MD5
-  - 图片 Base64 支持 PNG / JPG / GIF / WebP / BMP / SVG / ICO，单张最大 20 MB
-- 时间戳：时间戳与日期时间双向转换、多时区
-- 文本处理、数字进制、颜色（HEX/RGB/HSL）、URL 解析、UUID、密码生成、正则测试
-- 加解密：AES（CBC/GCM/CTR，WebCrypto）、DES / 3DES（crypto-js）、RSA-OAEP
-- 涨跌幅 / 杠杆收益实时计算，持仓写入加密保险库，台账「持仓资产」同步汇总
-- 二维码生成（qrcode-generator，支持中文、尺寸、容错、配色、导出 PNG）
-- 多功能台账（自定义分组、多行文本、加密图片）
-- 全部数据保存在 `ToolBox.exe` 同目录的 `data/`
+| 分类 | 功能 |
+| --- | --- |
+| 数据处理 | JSON 格式化、压缩、校验、转义；Base64、图片 Base64、URL、Unicode、Hex、HTML、MD5；文本处理；数字进制 |
+| 文档与记录 | 多功能台账（自定义分组、多行文本、加密图片）；持仓资产汇总；文件转换界面（PDF / Word / Markdown） |
+| 时间与计算 | 时间戳与日期时间双向转换、多时区；涨跌幅、杠杆收益、保证金、强平价 |
+| 安全加密 | AES（CBC / GCM / CTR）、DES / 3DES、RSA-OAEP、哈希；随机密码生成 |
+| 开发辅助 | 正则测试、UUID 生成、二维码生成、颜色转换、URL 解析 |
 
-界面已就绪、逻辑待接入：文件转换（PDF/Word/Markdown）。
+### 图片 Base64
+
+- 图片转 Base64：选择文件、拖拽图片，或按 `Ctrl + V` 粘贴截图
+- Base64 转图片：支持带 `data:image/...;base64,` 前缀或纯 Base64，自动识别格式
+- 支持 PNG / JPG / GIF / WebP / BMP / SVG / ICO，单张最大 20 MB
+- 默认输出 Data URI，可切换纯 Base64；支持复制图片、下载图片和导出 `.txt`
+- 图片只在内存中读取和转换，不生成明文临时文件
+
+> 文件转换（PDF / Word / Markdown）目前只完成了界面和流程，实际转换逻辑尚未接入。
+
+## 快速开始
+
+### 直接运行
+
+如果你已经拿到构建好的 `ToolBox.exe`：
+
+1. 把 `ToolBox.exe` 放到任意可写目录
+2. 双击运行
+3. 第一次启动会在 exe 同目录创建 `data/`
+4. 关闭软件即可退出；所有数据都保存在 `data/` 中
+
+建议把整个目录一起移动或备份：
+
+```text
+ToolBox.exe
+data/
+  vault.tbx
+  attachments/
+  backups/
+```
+
+### 系统要求
+
+- Windows 10 / 11（64 位）
+- Microsoft Edge WebView2 Runtime
+  - Windows 11 通常已经自带
+  - Windows 10 如提示缺少 WebView2，请安装 Evergreen Runtime：
+    <https://developer.microsoft.com/microsoft-edge/webview2/>
+- 如果从源码构建，还需要 Go 1.27+ 与 Wails CLI（见下一节）
+
+## 从源码构建
+
+### 1. 获取源码
+
+```powershell
+git clone https://github.com/DontGAll/ToolBox.git
+cd ToolBox
+```
+
+### 2. 准备工具链
+
+仓库**不包含** `.tools/` 便携工具链（体积较大）。构建脚本会按以下顺序查找：
+
+1. 项目内 `.tools/go` + `.tools/bin/wails.exe`
+2. 系统已安装的 `go` + `wails`
+
+如果使用系统环境：
+
+```powershell
+go version
+wails version
+```
+
+如果还没有 Wails CLI：
+
+```powershell
+go install github.com/wailsapp/wails/v2/cmd/wails@latest
+```
+
+> 前端是原生 HTML / CSS / JavaScript，不需要 Node.js、npm 或前端打包步骤。
+
+### 3. 执行构建
+
+在项目根目录运行：
+
+```powershell
+.\build.cmd
+```
+
+或者：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+构建脚本会：
+
+1. 优先使用项目内 `.tools/` 工具链
+2. 找不到时回退到系统 `go` / `wails`
+3. 编译 Go 后端
+4. 把 `frontend/dist` 嵌入可执行文件
+5. 输出 `build/bin/ToolBox.exe`
+
+构建成功后可以直接运行：
+
+```powershell
+.\build\bin\ToolBox.exe
+```
+
+### 4. 开发模式（可选）
+
+如果系统已经安装 Go 和 Wails：
+
+```powershell
+wails dev
+```
+
+如果使用项目内便携工具链，可先设置环境再启动：
+
+```powershell
+$env:GOROOT = "$PWD\.tools\go"
+$env:GOPATH = "$PWD\.tools\gopath"
+$env:PATH   = "$env:GOROOT\bin;$PWD\.tools\bin;$env:PATH"
+.\.tools\bin\wails.exe dev
+```
+
+### 5. 运行测试
+
+```powershell
+go test ./...
+```
+
+如果使用项目内 Go：
+
+```powershell
+.\.tools\go\bin\go.exe test ./...
+```
 
 ## 数据与加密
 
@@ -34,43 +168,7 @@ data/
 - 空闲 5 分钟自动锁定；关闭软件时清空内存密钥
 - 图片解码只在内存中进行，不生成明文临时文件
 
-## 开发环境
-
-仓库不包含 `.tools/` 便携工具链（体积较大）。本地开发时如果存在 `.tools/`，构建脚本会优先使用；从 GitHub 克隆后，也可以直接使用系统安装的 Go 1.27+ 与 Wails CLI。
-
-本地便携工具链结构（不纳入仓库）：
-
-```text
-.tools/go/          # Go 1.27.4
-.tools/bin/wails.exe
-.tools/gopath/      # 模块缓存
-```
-
-如果使用系统环境，安装 Wails CLI：
-
-```powershell
-go install github.com/wailsapp/wails/v2/cmd/wails@latest
-```
-
-构建：
-
-```powershell
-.\build.cmd
-```
-
-如果 PowerShell 脚本被策略拦截，可改用：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1
-```
-
-构建脚本会按以下顺序选择工具链：项目内 `.tools/` → 系统 `go` / `wails`。
-
-界面缩放：`Ctrl` + `+` / `-` 调整，`Ctrl` + `0` 恢复 100%，也支持 `Ctrl` + 滚轮和状态栏右侧的缩放按钮。首页为自适应网格，窗口变宽或缩小后会自动调整列数。
-
-界面外观：标题栏右上角的按钮可在浅色 / 深色外观之间切换，默认跟随 Windows 系统设置；选择会保存在本机。
-
-产物：`build/bin/ToolBox.exe`。第一次运行会在 exe 同目录创建 `data/`。
+> 便携提示：exe 本身可以复制到其他电脑运行。但默认 DPAPI 模式下的 `data/` 与当前 Windows 用户绑定；如果需要跨电脑迁移数据，建议先启用启动密码并备份整个 `data/` 目录。
 
 ## 目录结构
 
@@ -82,8 +180,74 @@ internal/vault          XChaCha20-Poly1305 + Argon2id 保险库
 internal/store          台账数据结构与 CRUD
 internal/paths          便携数据目录解析
 frontend/dist           前端源码（index.html / app.css / app.js）
+frontend/dist/vendor    前端第三方库（crypto-js / qrcode-generator）
 build/appicon.png       原创应用图标
+build.ps1               构建脚本（优先 .tools，回退系统工具链）
+build.cmd               Windows 批处理构建入口
 ```
+
+说明：仓库根目录的 `index.html` 是早期单文件原型，不参与正式构建；正式前端在 `frontend/dist/`。
+
+## 常见问题
+
+### `build.ps1` 无法运行，提示执行策略限制
+
+使用：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+### 提示找不到 Go 或 Wails
+
+- 安装 Go 1.27+ 并确保 `go` 在 `PATH` 中
+- 安装 Wails CLI：`go install github.com/wailsapp/wails/v2/cmd/wails@latest`
+- 或者恢复项目内的 `.tools/go` 与 `.tools/bin/wails.exe`
+
+### 启动后白屏或提示 WebView2 缺失
+
+安装 Microsoft Edge WebView2 Evergreen Runtime：
+
+<https://developer.microsoft.com/microsoft-edge/webview2/>
+
+### Windows 提示未知发布者 / SmartScreen
+
+当前 exe 没有代码签名，Windows 可能显示安全提示。你可以：
+
+- 选择“更多信息 → 仍要运行”
+- 或者从源码自行构建
+- 不要从非官方渠道下载来源不明的 exe
+
+### 为什么文件转换不能用
+
+文件转换页面目前只完成了界面与交互流程，PDF / Word / Markdown 的实际转换逻辑尚未接入。
+
+### 数据保存在哪里
+
+在 `ToolBox.exe` 同目录的 `data/`。备份时请复制整个 `data/` 目录，不要只复制 `vault.tbx`。
+
+## 安全与隐私
+
+- 完全离线运行，不包含遥测、统计或联网上传逻辑
+- 台账、持仓和图片附件加密后落盘
+- 密钥仅保存在内存中，关闭软件时清空
+- 默认由 Windows DPAPI 保护；可额外设置启动密码
+- 请定期备份 `data/`，并妥善保管启动密码
+
+## 参与贡献
+
+欢迎提交 Issue 或 Pull Request：
+
+1. Fork 本仓库
+2. 创建分支：`git checkout -b feature/your-feature`
+3. 提交修改：`git commit -m "Add your feature"`
+4. 推送分支并发起 Pull Request
+
+提交前请：
+
+- 运行 `go test ./...`
+- 不要提交 `.tools/`、`build/bin/`、`data/` 或任何密钥
+- 保持界面风格和现有代码结构一致
 
 ## 支持作者
 
@@ -99,4 +263,4 @@ ToolBox 完全免费、离线运行。如果它帮到了你，欢迎扫码支持
 
 ## 许可证
 
-源代码采用 MIT 许可证，见 [LICENSE](LICENSE)。第三方组件见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+源代码采用 MIT 许可证，见 [LICENSE](LICENSE)。第三方组件与许可证文本见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和 `licenses/`。
