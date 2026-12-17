@@ -869,14 +869,39 @@ function jsonSortOn() {
   return !!(t && t.classList.contains('on'));
 }
 
-function sortKeysDeep(v) {
-  if (Array.isArray(v)) return v.map(sortKeysDeep);
-  if (v && typeof v === 'object') {
-    const out = {};
-    Object.keys(v).sort().forEach(k => { out[k] = sortKeysDeep(v[k]); });
-    return out;
+// The input has already passed JSON.parse for syntax checking. Keep each raw
+// token for output so numbers (and string escapes) are never reserialized.
+function jsonPrintRaw(raw, indent = '', sort = false) {
+  const tokens = raw.match(/"(?:\\[\s\S]|[^"\\])*"|[{}\[\]:,]|[^ \t\r\n{}\[\]:,"]+/g);
+  let cursor = 0;
+  function read(depth) {
+    const token = tokens[cursor++];
+    if (token !== '{' && token !== '[') return token;
+    const object = token === '{';
+    const close = object ? '}' : ']';
+    const parts = [];
+    if (tokens[cursor] !== close) {
+      do {
+        if (object) {
+          const key = tokens[cursor++];
+          cursor++; // colon
+          parts.push({ key: sort ? JSON.parse(key) : '', text: key + (indent ? ': ' : ':') + read(depth + 1) });
+        } else {
+          parts.push({ text: read(depth + 1) });
+        }
+      } while (tokens[cursor++] === ',');
+    } else {
+      cursor++;
+    }
+    // A stable sort keeps repeated names in input order, including escaped names.
+    if (object && sort) parts.sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+    if (!parts.length) return token + close;
+    const values = parts.map(part => part.text);
+    if (!indent) return token + values.join(',') + close;
+    const inner = '\n' + indent.repeat(depth + 1);
+    return token + inner + values.join(',' + inner) + '\n' + indent.repeat(depth) + close;
   }
-  return v;
+  return read(0);
 }
 
 function jsonUnescape(raw) {
@@ -922,11 +947,10 @@ function jsonRun(action) {
   }
   let text = '';
   if (action === 'format') {
-    let v = res.value;
-    if (jsonSortOn()) v = sortKeysDeep(v);
-    text = JSON.stringify(v, null, jsonIndent());
+    const indent = jsonIndent();
+    text = jsonPrintRaw(res.raw, typeof indent === 'number' ? ' '.repeat(indent) : indent, jsonSortOn());
   } else if (action === 'minify') {
-    text = JSON.stringify(res.value);
+    text = jsonPrintRaw(res.raw);
   } else if (action === 'escape') {
     text = JSON.stringify(res.raw);
   } else if (action === 'unescape') {
